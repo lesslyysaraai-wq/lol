@@ -1,0 +1,250 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+<meta charset="UTF-8" /> 
+     <title>POINTERLOCK_GLA</title>
+     <style>
+        /*Da estilo al documento*/
+          body {
+              margin: 0;
+              overflow: hidden;
+          }
+          #boton {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 40px;
+            cursor: pointer;
+          }
+          #activ {
+            color: green;
+          }
+     </style>
+</head>
+<body>
+  <!--Boton para activar el pointerlock-->
+  <div id="boton">
+    Para comenzar da clic en + para activar <p id="activ">(  )</p>Mira al rededor usando el mouse, pulsa Esc para parar
+  </div>
+    <!--Representa el contenido de un documento HTML-->
+<canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de 
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+<!-- script type="importmap" importa las librerías necesarias para three.js-->
+
+ <script type="importmap">
+    {
+      "imports": {
+        "three": "./js/three.module.js",
+        "three/PointerLockControls": "./js/PointerLockControls.js",
+        "three/interactive": "./js/three.interactive.js"
+      }
+    }
+  </script>
+
+    <!-- Aquí va todo el código de three.js -->
+    <script type="module">
+      // 📚  Librerías importadas 
+      import * as THREE from 'three';
+        import { InteractionManager } from 'three/interactive';
+        import { TWEEN } from './js/tween.module.min.js';
+        import { PointerLockControls } from 'three/PointerLockControls'; 
+    
+//🕹️🕹️ Renderer - Realiza una conexión entre el código y el canvas
+        var renderer = new THREE.WebGLRenderer({
+        canvas: document.getElementById('myCanvas'),
+        antialias: true,
+      });
+      renderer.setPixelRatio(window.decivePixelRatio);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(0xf0048a);
+
+       // 🎬 Creando nueva escena - Es el espacio donde se colocan los objetos
+      var scene = new THREE.Scene();
+
+         //🎥🎥 Agregar una cámara de perspectiva
+  
+           // Configuración de cámara y escenario //
+
+        var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, .1, 1000);
+        camera.position.set(0, 0, 0);
+
+        // Agregar el pointlock //
+        var controls = new PointerLockControls( camera, renderer.domElement );
+        document.getElementById('activ').onclick=()=>{
+          controls.lock()
+        }
+        controls.addEventListener( 'lock', function () {
+          boton.style.display = 'none';
+        } );
+        controls.addEventListener( 'unlock', function () {
+          boton.style.display = '';
+        } );
+
+        ////////////// Añadir interactionManager //
+        var interactionManager = new InteractionManager(
+          renderer,
+          camera,
+          renderer.domElement
+        );
+
+        var scene =new THREE.Scene();
+      
+      //Settings de la cámara
+      camera.position.set(0, 4, 40);
+
+      //GridHelper
+      const gridHelper = new THREE.GridHelper(50,50);
+      const axesHelper = new THREE.AxesHelper(50);
+     // scene.add (gridHelper);
+     // scene.add (axesHelper);
+  
+/// LUCES
+        
+//Luz ambiente
+
+var light1 = new THREE.AmbientLight(0xffffff, 0.6);
+light1.position.set(50, 50, 50);
+scene.add(light1);
+
+//// SOMBRA
+
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+var light = new THREE.DirectionalLight(0xffffff,2); 
+light.position.set(0, 40, 20);
+light.target.position.set(0, 0, 0); //cuando hay sombra
+light.castShadow = true;
+light.shadow.bias = 0.01;
+light.shadow.mapSize.width = 512*3;
+light.shadow.mapSize.height = 512*3;
+
+light.shadow.camera.top=100;
+light.shadow.camera.right=100;
+light.shadow.camera.left=-100;
+light.shadow.camera.bottom=-100;
+light.shadow.camera.visible=true;
+     
+var directionalHelper = new THREE.CameraHelper(light.shadow.camera);
+//scene.add(directionalHelper);
+
+scene.add(light);
+
+//// PLANO
+
+var geometry = new THREE.BoxGeometry(200,1,200); 
+var material = new THREE.MeshLambertMaterial({color: 0x1F610D});
+var mesh = new THREE.Mesh(geometry, material);
+scene.add(mesh);
+mesh.receiveShadow = true;
+
+/// MESH 1 ESFERA ROJA
+var geometry1 = new THREE.SphereGeometry(6);
+var material1 = new THREE.MeshLambertMaterial({color:0xff0000});
+var mesh1 = new THREE.Mesh(geometry1,material1);
+mesh1.position.set(-50,6,-50,);
+scene.add(mesh1);
+mesh1.castShadow = true;
+
+/// MESH 2 ESFERA AMARILLA
+var geometry2 = new THREE.SphereGeometry(6);
+var material2 = new THREE.MeshLambertMaterial({color:0xffFF00});
+var mesh2 = new THREE.Mesh(geometry2,material2);
+mesh2.position.set(50,6,-50,);
+scene.add(mesh2);
+mesh2.castShadow = true;
+
+    // Inician las interacciones //
+        //Se añade el "evento" mouse arriba, mouse se retira, click
+
+        ///MESH 1 ESFERA ROJA
+        
+        mesh1.addEventListener('mouseover', (event) => {  //Evento para cuando colocamos el cursor sobre la figura
+          document.body.style.cursor = 'pointer';
+          event.target.scale.set(1.2, 1.2, 1.2);
+        });
+       mesh1.addEventListener('mouseout', (event) => {  //evento para cuando quitas el cursor de la figura, si no se agrega se le quedara el color que se puso en el mouseover
+           document.body.style.cursor = 'default';
+          event.target.scale.set(1, 1, 1);
+        });
+        mesh1.addEventListener('click', (event) => { //evento para cuando se suelta el clic
+          var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };// se crea un objeto para "contener" las coordenadas
+          event.target.scale.set(1.5, 1.5, 1.5);
+          new TWEEN.Tween(coords) //Se declara el TWEEN, que permite que los movimientos sean fluidos y no de golpe 
+          .to({x:50, y: 6, z: -15}) //se indican los cambios que se presentaran y en que variables, INDICA LA POSICIÓN FINAL DE MOVIMIENTO
+          .onUpdate(() => camera.position.set(coords.x,coords.y,coords.z )  //Se actualizan las vartiables en el objetivo del movimiento SE ACTUALIZAN LAS VARIABLES EN LA CAMARA
+          )
+          .start();//El movimiento inicia
+        });
+ 
+     ///MESH 2 ESFERA MARILLA
+
+       mesh2.addEventListener('mouseover', (event) => {  
+          event.target.material.color.set(0x512E5F); 
+          document.body.style.cursor = 'pointer';
+        });
+        mesh2.addEventListener('mouseout', (event) => {  
+          event.target.material.color.set(0xffff00);
+          document.body.style.cursor = 'default';
+        });
+        mesh2.addEventListener('mousedown', (event) => { //Evento para cuando el mouse esta presionado
+          event.target.material.color.set(0x512E5F);
+          event.target.scale.set(1, 1, 1);//se indica que pasara con el objetivo de la interacción, en este caso cambia de tamaño
+        });
+       mesh2.addEventListener('click', (event) => {
+          var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+          event.target.scale.set(1, 1, 1);
+          new TWEEN.Tween(coords)
+          .to({x:-50, y: 6, z: -15})
+          .onUpdate(() => camera.position.set(coords.x,coords.y,coords.z )
+          )
+          .start();
+        });
+
+//////// FIN INTERACCION
+
+        /////////
+        interactionManager.add(mesh1); ////////////// Añadir el elemento que se quiere animar al interactionmanager, si no se respetan las interacciones
+        interactionManager.add(mesh2);
+
+
+//// CRUZ CENTRAL QUE SIRVE DE GUIA
+        var geometryx = new THREE.BoxGeometry(.0075, .05, .075);
+        var materialx = new THREE.MeshNormalMaterial({side:THREE.DoubleSide});
+        var meshx = new THREE.Mesh(geometryx, materialx);
+        meshx.position.set(0,0,-1);
+        var geometryx2 = new THREE.BoxGeometry(.05, .0075, .075);
+        var meshx2 = new THREE.Mesh(geometryx2, materialx);
+        meshx2.position.set(0,0,-1);
+        scene.add( camera );
+        camera.add( meshx, meshx2 );
+
+
+      //🎰🎰Rendering y animación
+      requestAnimationFrame(render);
+      function render() {
+
+    TWEEN.update()  //se agrega la transición del tween a functionrender para que genere la animación el movimiento suave
+
+    interactionManager.update();////// sedebe actualizar el interaction manager en las animaciones
+
+      //🪄🪄 Animación - 
+  
+      //🎮🎮Actualización del OrbitControls para generar la suavidad de movimiento
+      //controls.update();
+
+      //Llamado para renderizar y volver a llamar a la misma función (render)
+      renderer.render(scene, camera);
+      requestAnimationFrame(render);
+      }
+</script>
+</body>
+</html>

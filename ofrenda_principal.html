@@ -1,0 +1,453 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <title>Proyecto Modelados 7u7</title>
+</head>
+<style>
+        /*Da estilo al documento*/
+          body {
+              margin: 0;
+              overflow: hidden;
+          }
+          #boton {
+            position: absolute;
+            width: 0%;
+            height: 0%;
+            width: 100%;
+            height: 150%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 40px;
+            cursor: pointer;
+          }
+          #activ {
+            color: green;
+          }
+     </style>
+<body>
+    <div id="boton">
+    Para comenzar da clic en + para activar <p id="activ">(  )</p>Mira al rededor usando el mouse, pulsa Esc para parar
+  </div>
+<canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de 
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+
+<!-- Aquí va todo el código de three.js -->
+<!-- script type="importmap" importa las librerías necesarias para three.js-->
+<script type="importmap"> 
+    {
+        "imports":{
+            "three": "./js/three.module.js",
+            "three/OrbitControls": "./js/OrbitControls.js" ,
+              "three/PointerLockControls": "./js/PointerLockControls.js",
+              "three/interactive": "./js/three.interactive.js"
+            
+        }
+}
+</script>
+<script type="module"> 
+//🗃️🗃️ Mandar llamar a la librería
+    import * as THREE from 'three'; 
+    import {OrbitControls} from 'three/OrbitControls';
+    console.log(OrbitControls);
+    import {RoundedBoxGeometry} from "./js/RoundedBoxGeometry.js"
+    import Mesa from "./props/mesa.js";
+    import Taza from "./props/taza.js";
+    import Mantel from "./props/mantel.js";
+    import Foto from "./props/foto.js";
+    import Agua from "./props/agua.js";
+    import PanMuerto from "./props/panMuerto.js";
+    import FlorMuerto from "./props/florMuerto.js";
+    import Frutas from "./props/frutas.js";
+    import Recipiente from "./props/recipiente.js";
+    import Calaverita from "./props/calaverita.js";
+    import Velas from "./props/velas.js";
+    import PapelPicado from "./props/papelPicado.js";
+    import MontanitaSal from "./props/montanitaSal.js";
+    import Cerveza from "./props/cerveza.js";
+    import Dulce from "./props/dulce.js";
+    import Comida from "./props/comida.js";
+    import Cruz from "./props/cruz.js";
+    import { InteractionManager } from 'three/interactive';
+    import { TWEEN } from './js/tween.module.min.js';
+    import { PointerLockControls } from 'three/PointerLockControls'; 
+   
+//🕹️🕹️ Renderer - Realiza una conexión entre el código y el canvas
+    var renderer = new THREE.WebGLRenderer({
+    canvas: document.getElementById('myCanvas'), antialias: true,
+    });
+    renderer.setPixelRatio(window.decivePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x70707C);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+
+
+// 🎬 Creando nueva escena - Es el espacio donde se colocan los objetos
+    var scene = new THREE.Scene();
+
+//🎥🎥 Agregar una cámara de perspectiva
+    var camera = new THREE.PerspectiveCamera(70,window.innerWidth / window.innerHeight,0.1,2000
+      );
+    scene.add(camera);
+// Agregar el pointlock //
+       
+        ////////////// Añadir interactionManager //
+        var interactionManager = new InteractionManager(
+          renderer,
+          camera,
+          renderer.domElement
+        );
+
+        var scene =new THREE.Scene();
+  // Agregar el pointlock //
+        var controls = new PointerLockControls( camera, renderer.domElement );
+        document.getElementById('activ').onclick=()=>{
+          controls.lock()
+        }
+        controls.addEventListener( 'lock', function () {
+          boton.style.display = 'none';
+        } );
+        controls.addEventListener( 'unlock', function () {
+          boton.style.display = '';
+        } );
+
+        ////////////// Añadir interactionManager //
+        var interactionManager = new InteractionManager(
+          renderer,
+          camera,
+          renderer.domElement
+        );
+
+        var scene =new THREE.Scene();
+
+    //Settings de la cámara
+    camera.position.set(0, 4, 200);
+     //GridHelper
+      const gridHelper = new THREE.GridHelper(50,50);
+      const axesHelper = new THREE.AxesHelper(50);
+     // scene.add (gridHelper);
+     // scene.add (axesHelper);
+  
+  // 🎮 Controls
+    //var controls = new OrbitControls(camera, renderer.domElement);
+    //controls.enableDamping = true;
+    //controls.dampingFactor = 0.05;
+//fondo textura
+ var loader = new THREE.TextureLoader();
+        var bgtexture = loader.load("./assets/gato.jpg");
+        scene.background=bgtexture;
+ 
+
+
+
+///  💫💢🐭🐭 LUCES
+
+// LUZ AMBIENTAL TENUE
+var luzAmbiente = new THREE.AmbientLight(0xffc99b, 0.25);
+scene.add(luzAmbiente);
+
+// LUZ DIRECCIONAL CÁLIDA
+var luzDireccional = new THREE.DirectionalLight(0xffb36b, 0.8);
+luzDireccional.position.set(10, 20, 10);
+luzDireccional.castShadow = true;
+
+// SOMBRAS SUAVES
+luzDireccional.shadow.mapSize.width = 2048;
+luzDireccional.shadow.mapSize.height = 2048;
+luzDireccional.shadow.camera.left = -60;
+luzDireccional.shadow.camera.right = 60;
+luzDireccional.shadow.camera.top = 60;
+luzDireccional.shadow.camera.bottom = -60;
+luzDireccional.shadow.bias = -0.001;
+
+// Suavidad de las sombras
+luzDireccional.shadow.radius = 5;
+
+
+scene.add(luzDireccional);
+//OBJETOS  ✏️✏️✏️✏️  🪶
+
+///plano
+var geometry01 = new THREE.PlaneGeometry(150,150);
+var material01 = new THREE.MeshLambertMaterial({
+    color: 0x0D2354,
+    side: THREE.DoubleSide   
+});
+geometry01.receiveShadow = true;
+//mesa 
+
+var mesh01 = new THREE.Mesh(geometry01,material01);
+scene.add(mesh01);
+mesh01.position.set(0,-10,0);
+mesh01.rotation.x = -Math.PI / 2;
+var mesa = Mesa({ x: -40, y: 0, z: 0 });
+scene.add(mesa);
+
+//taza 1 primer punto del recorrido es este dddddddddddd
+var taza = Taza({ x: 25, y: 6, z: 29});
+scene.add(taza);
+//taza 2
+var taza = Taza({ x: -19, y: 6, z: -25});
+scene.add(taza);
+//taza 3
+var taza = Taza({ x: 25, y: 11, z: -11});
+scene.add(taza);
+//taza 4
+var taza = Taza({ x: -10, y: 10, z: 18});
+scene.add(taza);
+
+//mantel
+var mantel = Mantel({ x: 0, y: 0, z: 0 });
+scene.add(mantel);
+//foto
+var foto = Foto({ x: 4, y: 19, z: 0 });
+scene.add(foto);
+//agua
+var agua = Agua({ x: 20, y: 16.5, z: 0 });
+scene.add(agua);
+var agua = Agua({ x: -9, y: 16.5, z: 0 });
+scene.add(agua);
+//pan
+var pan = PanMuerto({ x: -19, y: 8, z:8});
+scene.add(pan);
+var pan = PanMuerto({ x: 20, y: 8, z:-19});
+scene.add(pan);
+var pan = PanMuerto({ x: 14, y: 3, z:35});
+scene.add(pan);
+var pan = PanMuerto({ x: -10, y: 3, z:-33});
+scene.add(pan);
+//flor de muerto 3 piso
+var flor = FlorMuerto({ x: 5, y: 16, z: 5 });
+scene.add(flor);
+var flor = FlorMuerto({ x: -5, y: 16, z: -5 });
+scene.add(flor);
+var flor = FlorMuerto({ x: 6, y: 16, z: -5 });
+scene.add(flor);
+var flor = FlorMuerto({ x: -6, y: 16, z: 9 });
+scene.add(flor);
+var flor = FlorMuerto({ x: 12, y: 16, z: 12 });
+scene.add(flor);
+var flor = FlorMuerto({ x: 3, y: 16, z: 12 });
+scene.add(flor);
+var flor = FlorMuerto({ x: 3, y: 16, z:-12 });
+scene.add(flor);
+var flor = FlorMuerto({ x: 12, y: 16, z: -5 });
+scene.add(flor);
+//flor de muerto 2 piso
+var flor = FlorMuerto({ x: 25, y: 9, z: 10 });
+scene.add(flor);
+var flor = FlorMuerto({ x: -20, y: 9, z: -5 });
+scene.add(flor);
+var flor = FlorMuerto({ x: 27, y: 9, z: -5 });
+scene.add(flor);
+var flor = FlorMuerto({ x: -15, y: 9, z: -9 });
+scene.add(flor);
+var flor = FlorMuerto({ x: 23, y: 9, z: 12 });
+scene.add(flor);
+var flor = FlorMuerto({ x: 3, y: 9, z: 25 });
+scene.add(flor);
+var flor = FlorMuerto({ x: 3, y: 9, z:-25});
+scene.add(flor);
+var flor = FlorMuerto({ x: 12, y: 16, z: -5 });
+scene.add(flor);
+//flor de muerto  piso 1
+var flor = FlorMuerto({ x: 30, y: 4, z: 25 });
+scene.add(flor);
+var flor = FlorMuerto({ x: -30, y: 4, z: -5 });
+scene.add(flor);
+var flor = FlorMuerto({ x: 27, y: 4, z: -27 });
+scene.add(flor);
+
+//frutas
+var frutas = Frutas({ x: 40, y:3, z: 10});
+scene.add(frutas);
+var frutas = Frutas({ x: -25, y: 3, z:20});
+scene.add(frutas);
+var frutas = Frutas({ x: -4, y: 8, z:-23});
+scene.add(frutas);
+
+//copal
+var recipiente = Recipiente({ x: 10, y: 3, z: -35 });
+scene.add(recipiente);
+var recipiente = Recipiente({ x: 20, y: 7, z: 17 });
+scene.add(recipiente);
+var recipiente = Recipiente({ x: -5, y: 3, z: 35 });
+scene.add(recipiente);
+//calavera
+var calaverita = Calaverita({ x: 40, y: 3, z: -10});
+scene.add(calaverita);
+var calaverita2 = Calaverita({ x: -27, y: 3, z: -15});
+scene.add(calaverita2);
+var calaverita3 = Calaverita({ x: 10, y: 8, z: 23});
+scene.add(calaverita3);
+//velas
+var velas1 = Velas({x: -5,y: 15,z: 0});
+scene.add(velas1);
+var velas2 = Velas({x: 12,y: 15,z: 0});
+scene.add(velas2);
+var velas3 = Velas({x: -30,y: 3,z: 0});
+scene.add(velas3);
+var velas4 = Velas({x: 30,y: 7,z: 0});
+scene.add(velas4);
+var velas5 = Velas({x: -15,y: 3,z: 30});
+scene.add(velas5);
+var velas6 = Velas({x: 35,y: 3,z: 20});
+scene.add(velas6);
+var velas7 = Velas({x: 20,y: 3,z: -35});
+scene.add(velas7);
+var velas8 = Velas({x: 35,y: 3,z: -20});
+scene.add(velas8);
+//papel
+var papelPicado = PapelPicado({x: 2, y: 40, z: -4.3});
+scene.add(papelPicado);
+//sal
+var sal = MontanitaSal({x: 3,y: 3,z: 35});
+scene.add(sal);
+//cerveza
+var cerveza = Cerveza({ x: 0, y: 15, z: 10 });
+scene.add(cerveza);
+var cerveza = Cerveza({ x: -2, y: 8, z: 25 });
+scene.add(cerveza);
+var cerveza = Cerveza({ x: -14, y: 8, z: -15 });
+scene.add(cerveza);
+var cerveza = Cerveza({ x: 25, y: 7, z: 7 });
+scene.add(cerveza);
+var cerveza = Cerveza({ x: 10, y: 15, z: -10 });
+scene.add(cerveza);
+//dulce
+var dulce = Dulce({ x: 10, y: 16, z: 6 });
+scene.add(dulce);
+var dulce = Dulce({ x: 2, y: 16, z: -6 });
+scene.add(dulce);
+var dulce = Dulce({ x: 9, y: 10, z: -25 });
+scene.add(dulce);
+var dulce = Dulce({ x: -13, y: 10, z: -20 });
+scene.add(dulce);
+var dulce = Dulce({ x: -15, y: 9, z: 20 });
+scene.add(dulce);
+var dulce = Dulce({ x: -30, y: 4, z: 10 });
+scene.add(dulce);
+//comida
+var comida = Comida({ x: 17, y: 16, z: 7 });
+scene.add(comida);
+var cruz = Cruz({ x: -5, y: 20, z: -10 });
+scene.add(cruz);
+var cruz = Cruz({ x: 15, y: 20, z: -10 });
+scene.add(cruz);
+
+
+/// MESH 1 ESFERA ROJA
+var geometry1 = new THREE.SphereGeometry(6);
+var material1 = new THREE.MeshLambertMaterial({color:0xff0000});
+var mesh1 = new THREE.Mesh(geometry1,material1);
+mesh1.position.set(-50,6,-50,);
+scene.add(mesh1);
+mesh1.castShadow = true;
+
+/// MESH 2 ESFERA AMARILLA
+var geometry2 = new THREE.SphereGeometry(6);
+var material2 = new THREE.MeshLambertMaterial({color:0xffFF00});
+var mesh2 = new THREE.Mesh(geometry2,material2);
+mesh2.position.set(50,6,-50,);
+scene.add(mesh2);
+mesh2.castShadow = true;
+
+    // Inician las interacciones //
+        //Se añade el "evento" mouse arriba, mouse se retira, click
+
+        ///MESH 1 ESFERA ROJA
+        
+        mesh1.addEventListener('mouseover', (event) => {  //Evento para cuando colocamos el cursor sobre la figura
+          document.body.style.cursor = 'pointer';
+          event.target.scale.set(1.2, 1.2, 1.2);
+        });
+       mesh1.addEventListener('mouseout', (event) => {  //evento para cuando quitas el cursor de la figura, si no se agrega se le quedara el color que se puso en el mouseover
+           document.body.style.cursor = 'default';
+          event.target.scale.set(1, 1, 1);
+        });
+        mesh1.addEventListener('click', (event) => { //evento para cuando se suelta el clic
+          var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };// se crea un objeto para "contener" las coordenadas
+          event.target.scale.set(1.5, 1.5, 1.5);
+          new TWEEN.Tween(coords) //Se declara el TWEEN, que permite que los movimientos sean fluidos y no de golpe 
+          .to({x:50, y: 6, z: -15}) //se indican los cambios que se presentaran y en que variables, INDICA LA POSICIÓN FINAL DE MOVIMIENTO
+          .onUpdate(() => camera.position.set(coords.x,coords.y,coords.z )  //Se actualizan las vartiables en el objetivo del movimiento SE ACTUALIZAN LAS VARIABLES EN LA CAMARA
+          )
+          .start();//El movimiento inicia
+        });
+ 
+     ///MESH 2 ESFERA MARILLA
+
+       mesh2.addEventListener('mouseover', (event) => {  
+          event.target.material.color.set(0x512E5F); 
+          document.body.style.cursor = 'pointer';
+        });
+        mesh2.addEventListener('mouseout', (event) => {  
+          event.target.material.color.set(0xffff00);
+          document.body.style.cursor = 'default';
+        });
+        mesh2.addEventListener('mousedown', (event) => { //Evento para cuando el mouse esta presionado
+          event.target.material.color.set(0x512E5F);
+          event.target.scale.set(1, 1, 1);//se indica que pasara con el objetivo de la interacción, en este caso cambia de tamaño
+        });
+       mesh2.addEventListener('click', (event) => {
+          var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+          event.target.scale.set(1, 1, 1);
+          new TWEEN.Tween(coords)
+          .to({x:-50, y: 6, z: -15})
+          .onUpdate(() => camera.position.set(coords.x,coords.y,coords.z )
+          )
+          .start();
+        });
+
+//////// FIN INTERACCION
+
+        /////////
+        interactionManager.add(mesh1); ////////////// Añadir el elemento que se quiere animar al interactionmanager, si no se respetan las interacciones
+        interactionManager.add(mesh2);
+
+
+//// CRUZ CENTRAL QUE SIRVE DE GUIA
+        var geometryx = new THREE.BoxGeometry(.0075, .05, .075);
+        var materialx = new THREE.MeshNormalMaterial({side:THREE.DoubleSide});
+        var meshx = new THREE.Mesh(geometryx, materialx);
+        meshx.position.set(0,0,-1);
+        var geometryx2 = new THREE.BoxGeometry(.05, .0075, .075);
+        var meshx2 = new THREE.Mesh(geometryx2, materialx);
+        meshx2.position.set(0,0,-1);
+        scene.add( camera );
+        camera.add( meshx, meshx2 );
+
+
+
+//🎰🎰Rendering y animación
+    requestAnimationFrame(render);
+    function render() {
+    //🪄🪄 Animación - 
+TWEEN.update()  //se agrega la transición del tween a functionrender para que genere la animación el movimiento suave
+interactionManager.update();////// sedebe actualizar el interaction manager en las animaciones
+velas1.rotation.y +=0.001;
+velas2.rotation.y +=0.001;
+velas3.rotation.y +=0.001;
+velas4.rotation.y +=0.001;
+velas5.rotation.y +=0.001;
+velas6.rotation.y +=0.001;
+velas7.rotation.y +=0.001;
+velas8.rotation.y +=0.001;
+
+
+
+
+    //🎮🎮Actualización del OrbitControls para generar la suavidad de movimiento
+    //controls.update();
+    //Llamado para renderizar y volver a llamar a la misma función (render)
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+    }
+</script>
+</body>
+</html>
